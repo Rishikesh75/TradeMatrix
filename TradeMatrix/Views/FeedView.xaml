@@ -1,0 +1,238 @@
+<UserControl x:Class="TradeMatrix.Views.FeedView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:TradeMatrix.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="520" d:DesignWidth="920"
+             Loaded="FeedView_OnLoaded">
+    <UserControl.Resources>
+        <converters:HexToBrushConverter x:Key="HexToBrush" />
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="24,16,24,8" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left"
+                       Text="Feed"
+                       Style="{StaticResource Text.HeadlinePage}" />
+            <TextBlock DockPanel.Dock="Right"
+                       Text="Video left · profile, reel links, and comments on the right. Wheel snaps reels. Clips need internet."
+                       Style="{StaticResource Text.SubtitleMuted}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Right"
+                       MaxWidth="480"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+        <ScrollViewer x:Name="ReelScroll"
+                      Grid.Row="1"
+                      Margin="24,0,24,24"
+                      VerticalScrollBarVisibility="Hidden"
+                      HorizontalScrollBarVisibility="Disabled"
+                      PanningMode="VerticalOnly">
+            <ItemsControl ItemsSource="{Binding Reels}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Vertical" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,16"
+                                CornerRadius="16"
+                                Padding="0"
+                                BorderThickness="1"
+                                BorderBrush="#E2E8F0"
+                                Background="#F1F5F9"
+                                MinHeight="{Binding DataContext.ReelPanelHeight, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0"
+                                        Background="{Binding Reel.AccentHex, Converter={StaticResource HexToBrush}}"
+                                        CornerRadius="16,16,0,0"
+                                        Padding="16,10">
+                                    <Border Background="#33FFFFFF"
+                                            CornerRadius="6"
+                                            Padding="10,4"
+                                            HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Reel.Tag}"
+                                                   Foreground="White"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold" />
+                                    </Border>
+                                </Border>
+                                <Grid Grid.Row="1" Margin="0,0,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.25*" MinWidth="280" />
+                                        <ColumnDefinition Width="*" MinWidth="260" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Video column -->
+                                    <Border Grid.Column="0"
+                                            Margin="16,16,8,16"
+                                            CornerRadius="12"
+                                            ClipToBounds="True"
+                                            Background="#0D0D0D"
+                                            MinHeight="220"
+                                            VerticalAlignment="Stretch">
+                                        <Grid>
+                                            <MediaElement Source="{Binding Reel.SampleVideoUri}"
+                                                          LoadedBehavior="Play"
+                                                          UnloadedBehavior="Stop"
+                                                          Stretch="UniformToFill"
+                                                          IsMuted="True"
+                                                          ScrubbingEnabled="False" />
+                                            <Border VerticalAlignment="Bottom"
+                                                    HorizontalAlignment="Stretch"
+                                                    Padding="10,6"
+                                                    Background="#99000000">
+                                                <TextBlock Text="Sample video (stream)"
+                                                           Foreground="#F1F5F9"
+                                                           FontSize="11" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <!-- Right: profile, reel info, comments -->
+                                    <Border Grid.Column="1"
+                                            Margin="8,16,16,16"
+                                            Background="{StaticResource Brush.SurfaceElevated}"
+                                            CornerRadius="12"
+                                            BorderBrush="#E2E8F0"
+                                            BorderThickness="1"
+                                            Padding="16">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                      HorizontalScrollBarVisibility="Disabled">
+                                            <StackPanel>
+                                                <TextBlock Text="Profile"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="13"
+                                                           Foreground="{StaticResource Brush.TextMuted}"
+                                                           Margin="0,0,0,8" />
+                                                <Border Background="#F8FAFC"
+                                                        CornerRadius="10"
+                                                        Padding="12"
+                                                        Margin="0,0,0,16">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Border Width="48"
+                                                                Height="48"
+                                                                CornerRadius="24"
+                                                                Background="{Binding Reel.AccentHex, Converter={StaticResource HexToBrush}}"
+                                                                VerticalAlignment="Top">
+                                                            <TextBlock Text="{Binding Reel.AuthorInitials}"
+                                                                       Foreground="White"
+                                                                       FontWeight="SemiBold"
+                                                                       FontSize="16"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center" />
+                                                        </Border>
+                                                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Reel.AuthorName}"
+                                                                       FontWeight="SemiBold"
+                                                                       FontSize="15" />
+                                                            <TextBlock Text="{Binding Reel.AuthorHandle}"
+                                                                       Style="{StaticResource Text.SubtitleMuted}"
+                                                                       Margin="0,2,0,0" />
+                                                            <TextBlock Text="{Binding Reel.BioLine}"
+                                                                       TextWrapping="Wrap"
+                                                                       Margin="0,6,0,0"
+                                                                       FontSize="13"
+                                                                       Foreground="{StaticResource Brush.TextMuted}" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <TextBlock Text="Reel info &amp; links"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="13"
+                                                           Foreground="{StaticResource Brush.TextMuted}"
+                                                           Margin="0,0,0,8" />
+                                                <TextBlock Text="{Binding Reel.Headline}"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="16"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,0,0,6" />
+                                                <TextBlock Text="{Binding Reel.Summary}"
+                                                           TextWrapping="Wrap"
+                                                           FontSize="13"
+                                                           Foreground="{StaticResource Brush.TextMuted}"
+                                                           Margin="0,0,0,12" />
+                                                <ItemsControl ItemsSource="{Binding Reel.InfoLinks}"
+                                                              Margin="0,0,0,16">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Content="{Binding Title}"
+                                                                    Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    HorizontalContentAlignment="Left"
+                                                                    Padding="0,6"
+                                                                    Margin="0,0,0,4"
+                                                                    Background="Transparent"
+                                                                    BorderThickness="0"
+                                                                    Foreground="{StaticResource Brush.Accent}"
+                                                                    Cursor="Hand" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <Separator Margin="0,0,0,12" />
+
+                                                <TextBlock Text="Comments"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="13"
+                                                           Foreground="{StaticResource Brush.TextMuted}"
+                                                           Margin="0,0,0,8" />
+                                                <ItemsControl ItemsSource="{Binding Comments}"
+                                                              Margin="0,0,0,12">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="#F8FAFC"
+                                                                    CornerRadius="8"
+                                                                    Padding="10,8"
+                                                                    Margin="0,0,0,8">
+                                                                <StackPanel>
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <TextBlock Text="{Binding Author}"
+                                                                                   FontWeight="SemiBold"
+                                                                                   FontSize="13" />
+                                                                        <TextBlock Text=" · "
+                                                                                   Foreground="{StaticResource Brush.TextMuted}"
+                                                                                   Margin="4,0,4,0" />
+                                                                        <TextBlock Text="{Binding PostedAt, StringFormat=g}"
+                                                                                   Style="{StaticResource Text.SubtitleMuted}" />
+                                                                    </StackPanel>
+                                                                    <TextBlock Text="{Binding Text}"
+                                                                               TextWrapping="Wrap"
+                                                                               Margin="0,6,0,0"
+                                                                               FontSize="13" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBox Text="{Binding NewCommentText, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource TextBox.FormInput}"
+                                                         AcceptsReturn="True"
+                                                         TextWrapping="Wrap"
+                                                         MinHeight="56"
+                                                         Margin="0,0,0,8" />
+                                                <Button Content="Post comment"
+                                                        Command="{Binding AddCommentCommand}"
+                                                        HorizontalAlignment="Left"
+                                                        Padding="14,8" />
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

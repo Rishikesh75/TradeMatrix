@@ -1,0 +1,90 @@
+<UserControl x:Class="TradeMatrix.Views.FnoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="480" d:DesignWidth="860">
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top"
+                   Text="F&amp;O"
+                   Style="{StaticResource Text.HeadlinePage}" />
+        <TabControl Margin="0,12,0,0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <TabItem Header="Explore">
+                <DockPanel Margin="0,8,0,0">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBox Width="200"
+                                 Style="{StaticResource TextBox.FormInput}"
+                                 Text="{Binding ExploreSearch, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="Add to watchlist"
+                                Command="{Binding AddExploreToWatchCommand}"
+                                Style="{StaticResource Button.Toolbar}"
+                                Margin="12,0,0,0" />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding FilteredExplore}"
+                              SelectedItem="{Binding SelectedExploreRow}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              HeadersVisibility="Column"
+                              RowHeaderWidth="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Underlying" Binding="{Binding Underlying}" Width="120" />
+                            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="*" />
+                            <DataGridTextColumn Header="LTP" Binding="{Binding Ltp, StringFormat=C}" Width="100" />
+                            <DataGridTextColumn Header="Lot" Binding="{Binding LotSize}" Width="80" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Positions">
+                <StackPanel Margin="0,8,0,0">
+                    <TextBlock Text="Open F&amp;O positions (demo—connect ledger later)."
+                               Style="{StaticResource Text.SubtitleMuted}"
+                               Margin="0,0,0,8" />
+                    <ListBox ItemsSource="{Binding FnoPositionLines}" BorderThickness="0" Background="Transparent" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Orders">
+                <StackPanel Margin="0,8,0,0">
+                    <TextBlock Text="Order log placeholder (empty in demo)."
+                               Style="{StaticResource Text.SubtitleMuted}" Margin="0,0,0,12" />
+                    <DataGrid ItemsSource="{Binding FnoOrders}" AutoGenerateColumns="True" IsReadOnly="True" MaxHeight="200" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Watchlist">
+                <DockPanel Margin="0,8,0,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding ActiveWatchlistTitle}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="List:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox MinWidth="200"
+                                      ItemsSource="{Binding WatchlistPickers}"
+                                      DisplayMemberPath="Label"
+                                      SelectedItem="{Binding SelectedWatchlistPicker}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox MinWidth="160" Style="{StaticResource TextBox.FormInput}" Text="{Binding NewWatchlistSymbol, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Content="Add" Command="{Binding AddWatchCommand}" Style="{StaticResource Button.Toolbar}" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBox MinWidth="160" Style="{StaticResource TextBox.FormInput}" Text="{Binding NewListName, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Content="New list" Command="{Binding CreateListCommand}" Style="{StaticResource Button.Toolbar}" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="Remove selected" Command="{Binding RemoveEntryCommand}" Style="{StaticResource Button.Toolbar}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        <DataGrid ItemsSource="{Binding FilteredWatchlistRows}" SelectedItem="{Binding SelectedWatchlistEntry}" AutoGenerateColumns="False" IsReadOnly="True" RowHeaderWidth="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="List" Binding="{Binding ListName}" Width="120" />
+                                <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="100" />
+                                <DataGridTextColumn Header="Added" Binding="{Binding AddedAt, StringFormat=g}" Width="180" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

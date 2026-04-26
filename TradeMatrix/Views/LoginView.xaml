@@ -1,0 +1,34 @@
+<UserControl x:Class="TradeMatrix.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="420" d:DesignWidth="780">
+    <Grid Background="{StaticResource Brush.PageBackground}">
+        <Border Style="{StaticResource Border.LoginCard}"
+                Width="400"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+            <StackPanel>
+                <TextBlock Text="TradeMatrix"
+                           Style="{StaticResource Text.HeadlineLogin}"
+                           Margin="0,0,0,8" />
+
+                <TextBlock Text="Username" Style="{StaticResource Text.FormLabel}" />
+                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource TextBox.FormInput}"
+                         Margin="0,0,0,16" />
+                <TextBlock Text="Password" Style="{StaticResource Text.FormLabel}" />
+                <PasswordBox x:Name="PasswordBox"
+                             Style="{StaticResource PasswordBox.FormInput}"
+                             Margin="0,0,0,24"
+                             PasswordChanged="PasswordBox_OnPasswordChanged" />
+                <Button Content="Login"
+                        Command="{Binding LoginCommand}"
+                        Padding="12"
+                        IsDefault="True" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

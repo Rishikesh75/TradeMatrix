@@ -1,0 +1,182 @@
+<UserControl x:Class="TradeMatrix.Views.ProfileDrawerPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="340"
+             Background="{StaticResource Brush.SurfaceElevated}">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom"
+                Background="#F8FAFC"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,1,0,0"
+                Padding="16,12">
+            <Button Content="Logout"
+                    Command="{Binding LogoutCommand}"
+                    Style="{StaticResource Button.DrawerLogout}" />
+        </Border>
+        <Border DockPanel.Dock="Top"
+                Background="{StaticResource Brush.ShellBackground}"
+                Padding="16,14">
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Right"
+                        Command="{Binding CloseProfileDrawerCommand}"
+                        Style="{StaticResource Button.IconShell}"
+                        ToolTip="Close"
+                        Foreground="{StaticResource Brush.OnShell}">
+                    <TextBlock FontFamily="Segoe MDL2 Assets"
+                               Text="&#xE8BB;"
+                               FontSize="14"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center" />
+                </Button>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Profile"
+                               Foreground="{StaticResource Brush.OnShell}"
+                               FontWeight="SemiBold"
+                               FontSize="16" />
+                    <TextBlock Text="{Binding DisplayName}"
+                               Foreground="#CBD5E1"
+                               FontSize="12"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      Padding="16,12,16,20">
+            <StackPanel>
+                <Button Content="Add money"
+                        Command="{Binding AddMoneyCommand}"
+                        Style="{StaticResource Button.DrawerPrimary}"
+                        Margin="0,0,0,4" />
+
+                <TextBlock Text="Account details" Style="{StaticResource Text.DrawerSectionTitle}" Margin="0,8,0,8" />
+                <Border Style="{StaticResource Border.DrawerSection}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.FormLabel}" Text="Display name" Margin="0,0,0,2" />
+                        <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource Text.FormLabel}" Text="Account ID" Margin="0,12,0,2" />
+                        <TextBlock Text="{Binding AccountId}" />
+                        <TextBlock Style="{StaticResource Text.FormLabel}" Text="Email" Margin="0,12,0,2" />
+                        <TextBlock Text="{Binding AccountEmail}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Banks &amp; Autopay" Style="{StaticResource Text.DrawerSectionTitle}" Margin="0,8,0,8" />
+                <Border Style="{StaticResource Border.DrawerSection}">
+                    <StackPanel>
+                        <ListView ItemsSource="{Binding Banks}"
+                                  BorderThickness="0"
+                                  Background="Transparent"
+                                  MaxHeight="160"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding BankName}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding AccountMask}"
+                                                       Style="{StaticResource Text.SubtitleMuted}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1"
+                                                  Content="Autopay"
+                                                  IsChecked="{Binding AutopayEnabled, Mode=TwoWay}"
+                                                  VerticalAlignment="Center"
+                                                  Margin="8,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <Separator Margin="0,4,0,12" />
+                        <TextBlock Style="{StaticResource Text.FormLabel}" Text="Bank name" />
+                        <TextBox Text="{Binding NewBankName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource TextBox.FormInput}"
+                                 Margin="0,0,0,8" />
+                        <TextBlock Style="{StaticResource Text.FormLabel}" Text="Account last 4 digits" />
+                        <TextBox Text="{Binding NewBankLast4, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource TextBox.FormInput}"
+                                 MaxLength="4"
+                                 Margin="0,0,0,8" />
+                        <Button Content="Add bank"
+                                Command="{Binding AddBankCommand}"
+                                HorizontalAlignment="Stretch"
+                                Padding="12,8" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Customer support" Style="{StaticResource Text.DrawerSectionTitle}" Margin="0,8,0,8" />
+                <Border Style="{StaticResource Border.DrawerSection}">
+                    <StackPanel>
+                        <Button Content="Email us"
+                                Command="{Binding EmailSupportCommand}"
+                                Style="{StaticResource Button.DrawerLink}" />
+                        <Button Content="Call us"
+                                Command="{Binding CallSupportCommand}"
+                                Style="{StaticResource Button.DrawerLink}" />
+                        <Button Content="Chat with us"
+                                Command="{Binding ChatWithUsCommand}"
+                                Style="{StaticResource Button.DrawerLink}" />
+                        <Button Content="FAQs"
+                                Command="{Binding OpenFaqsCommand}"
+                                Style="{StaticResource Button.DrawerLink}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Reports &amp; statements" Style="{StaticResource Text.DrawerSectionTitle}" Margin="0,8,0,8" />
+                <Border Style="{StaticResource Border.DrawerSection}">
+                    <StackPanel>
+                        <Button Content="Tax reports"
+                                Command="{Binding TaxReportsCommand}"
+                                Style="{StaticResource Button.DrawerLink}" />
+                        <Button Content="Account statements"
+                                Command="{Binding AccountStatementsCommand}"
+                                Style="{StaticResource Button.DrawerLink}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="About us" Style="{StaticResource Text.DrawerSectionTitle}" Margin="0,8,0,8" />
+                <Border Style="{StaticResource Border.DrawerSection}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding AboutBlurb}"
+                                   TextWrapping="Wrap"
+                                   Style="{StaticResource Text.SubtitleMuted}" />
+                        <Expander Header="Charges"
+                                  Margin="0,12,0,0"
+                                  IsExpanded="True">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="{Binding BrokerageScheduleSummary}"
+                                           TextWrapping="Wrap"
+                                           FontSize="12"
+                                           Margin="0,0,0,12" />
+                                <Separator Margin="0,0,0,12" />
+                                <TextBlock Style="{StaticResource Text.FormLabel}" Text="Segment" />
+                                <ComboBox ItemsSource="{Binding BrokerageSegmentOptions}"
+                                          SelectedItem="{Binding BrokerageSegment}"
+                                          Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource Text.FormLabel}" Text="Transaction value (turnover)" />
+                                <TextBox Text="{Binding BrokerageTurnoverInput, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource TextBox.FormInput}"
+                                         Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource Text.FormLabel}" Text="Estimated brokerage" />
+                                <TextBlock Text="{Binding EstimatedBrokerageDisplay}"
+                                           FontSize="20"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding BrokerageCalculationNote}"
+                                           TextWrapping="Wrap"
+                                           Style="{StaticResource Text.SubtitleMuted}" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

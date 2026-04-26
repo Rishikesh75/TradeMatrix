@@ -3,10 +3,100 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:TradeMatrix"
+        xmlns:views="clr-namespace:TradeMatrix.Views"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="TradeMatrix"
+        Height="560"
+        Width="960"
+        MinHeight="480"
+        MinWidth="720"
+        Background="{StaticResource Brush.WindowBackground}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top"
+                Background="{StaticResource Brush.ShellBackground}"
+                Padding="16,12"
+                Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
 
-    </Grid>
+                    <Button Content="Stocks"
+                            Command="{Binding ShowStocksCommand}"
+                            Style="{StaticResource Button.NavShell}"
+                            Margin="0,0,8,0" />
+                    <Button Command="{Binding ShowFnoCommand}"
+                            Style="{StaticResource Button.NavShell}"
+                            Margin="0,0,8,0">
+                        <TextBlock Text="F&amp;O" />
+                    </Button>
+                    <Button Content="Mutual funds"
+                            Command="{Binding ShowMutualFundsCommand}"
+                            Style="{StaticResource Button.NavShell}"
+                            Margin="0,0,8,0" />
+                    <Button Content="Blogs"
+                            Command="{Binding ShowBlogsCommand}"
+                            Style="{StaticResource Button.NavShell}"
+                            Margin="0,0,8,0" />
+                    <Button Content="Feed"
+                            Command="{Binding ShowFeedCommand}"
+                            Style="{StaticResource Button.NavShell}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Button Command="{Binding ToggleProfileDrawerCommand}"
+                            Style="{StaticResource Button.IconShell}">
+                        <TextBlock FontFamily="Segoe MDL2 Assets"
+                                   Text="&#xE77B;"
+                                   FontSize="16"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid>
+            <ContentControl Content="{Binding CurrentViewModel}" />
+
+            <Button Panel.ZIndex="1"
+                    Command="{Binding CloseProfileDrawerCommand}"
+                    Background="{StaticResource Brush.OverlayDim}"
+                    BorderThickness="0"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Visibility="{Binding IsProfileDrawerOpen, Converter={StaticResource BoolToVis}}" />
+
+            <Border x:Name="ProfileDrawerHost"
+                    Width="340"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Stretch"
+                    Panel.ZIndex="2"
+                    Background="{StaticResource Brush.SurfaceElevated}"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1,0,0,0"
+                    IsHitTestVisible="{Binding IsProfileDrawerOpen}"
+                    Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVis}}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="16"
+                                      ShadowDepth="2"
+                                      Opacity="0.25"
+                                      Direction="270" />
+                </Border.Effect>
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="ProfileDrawerTransform" X="340" />
+                </Border.RenderTransform>
+                <views:ProfileDrawerPanel />
+            </Border>
+        </Grid>
+    </DockPanel>
 </Window>

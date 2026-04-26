@@ -1,0 +1,239 @@
+<UserControl x:Class="TradeMatrix.Views.StocksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="480" d:DesignWidth="860">
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top"
+                   Text="Stocks"
+                   Style="{StaticResource Text.HeadlinePage}" />
+        <TabControl Margin="0,12,0,0"
+                    SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <TabItem Header="Explore">
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" MinWidth="280" />
+                        <ColumnDefinition Width="*" MinWidth="240" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                             Width="220" HorizontalAlignment="Left"
+                             Style="{StaticResource TextBox.FormInput}"
+                             Text="{Binding ExploreSearch, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Filter by symbol, name, or sector"
+                             Margin="0,0,0,12" />
+                    <DataGrid Grid.Row="1" Grid.Column="0"
+                              ItemsSource="{Binding FilteredExplore}"
+                              SelectedItem="{Binding SelectedExploreRow}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              RowHeaderWidth="0"
+                              Margin="0,0,16,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="100" />
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Sector" Binding="{Binding Sector}" Width="120" />
+                            <DataGridTextColumn Header="Last" Binding="{Binding LastPrice, StringFormat=C}" Width="100" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <ScrollViewer Grid.Row="1" Grid.Column="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <TextBlock Text="Select a stock from the list to see details, buy, or add to a watchlist."
+                                       TextWrapping="Wrap"
+                                       MaxWidth="360">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.SubtitleMuted}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedExploreRow}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Border Padding="0,0,0,8" MaxWidth="400">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedExploreRow}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock FontSize="20" FontWeight="SemiBold"
+                                               Text="{Binding SelectedExploreRow.Symbol}" />
+                                    <TextBlock Text="{Binding SelectedExploreRow.Name}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding SelectedExploreRow.Sector, Mode=OneWay}"
+                                                   Foreground="{StaticResource Brush.TextMuted}" />
+                                        <TextBlock Text=" · " Foreground="{StaticResource Brush.TextMuted}" />
+                                        <TextBlock Text="{Binding SelectedExploreRow.LastPrice, StringFormat=Last {0:C}, Mode=OneWay}"
+                                                   Foreground="{StaticResource Brush.TextMuted}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding SelectedExploreRow.About}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,12,0,0" />
+                                    <TextBlock Text="{Binding SelectedExploreRow.DayRangeText, StringFormat=Day: {0}}"
+                                               Foreground="{StaticResource Brush.TextMuted}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,12,0,0" />
+                                    <TextBlock Text="{Binding SelectedExploreRow.Week52RangeText, StringFormat=52W: {0}}"
+                                               Foreground="{StaticResource Brush.TextMuted}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0" />
+                                    <TextBlock Text="{Binding SelectedExploreRow.MarketCapText, StringFormat=Market cap (est.): {0}}"
+                                               Foreground="{StaticResource Brush.TextMuted}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,12" />
+                                    <TextBlock Text="Add to list" Style="{StaticResource Text.SubtitleMuted}" Margin="0,0,0,4" />
+                                    <ComboBox MinWidth="200" HorizontalAlignment="Left"
+                                              ItemsSource="{Binding WatchlistPickers}"
+                                              DisplayMemberPath="Label"
+                                              SelectedItem="{Binding SelectedWatchlistPicker}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                        <Button Content="Buy"
+                                                Command="{Binding BuyFromExploreCommand}"
+                                                Style="{StaticResource Button.Toolbar}" />
+                                        <Button Content="Add to watchlist"
+                                                Command="{Binding AddExploreToWatchlistCommand}"
+                                                Style="{StaticResource Button.Toolbar}"
+                                                Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Holdings">
+                <DockPanel Margin="0,8,0,0">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="Add"
+                                Command="{Binding AddCommand}"
+                                Style="{StaticResource Button.Toolbar}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Edit"
+                                Command="{Binding EditCommand}"
+                                Style="{StaticResource Button.Toolbar}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Delete"
+                                Command="{Binding DeleteCommand}"
+                                Style="{StaticResource Button.Toolbar}" />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Holdings}"
+                              SelectedItem="{Binding SelectedHolding}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              RowHeaderWidth="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="*" />
+                            <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="80" />
+                            <DataGridTextColumn Header="Buy" Binding="{Binding BuyPrice, StringFormat=C}" Width="110" />
+                            <DataGridTextColumn Header="Current" Binding="{Binding CurrentPrice, StringFormat=C}" Width="110" />
+                            <DataGridTextColumn Header="Cost" Binding="{Binding CostBasis, StringFormat=C}" Width="120" />
+                            <DataGridTextColumn Header="Market" Binding="{Binding MarketValue, StringFormat=C}" Width="120" />
+                            <DataGridTextColumn Header="P/L" Binding="{Binding UnrealizedPnL, StringFormat=C}" Width="120" />
+                            <DataGridTextColumn Header="P/L %" Binding="{Binding UnrealizedPnLPercent, StringFormat=F2}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Orders">
+                <StackPanel Margin="0,8,0,0">
+                    <TextBlock Text="Order history will sync with your broker here (demo: empty)."
+                               Style="{StaticResource Text.SubtitleMuted}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,12" />
+                    <DataGrid ItemsSource="{Binding StockOrders}"
+                              AutoGenerateColumns="True"
+                              IsReadOnly="True"
+                              MaxHeight="200" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Watchlist">
+                <DockPanel Margin="0,8,0,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding ActiveWatchlistTitle}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,8" />
+                        <TextBlock Text="Choose a list (All shows every row with its list name) or add symbols to the current target list."
+                                   Style="{StaticResource Text.SubtitleMuted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="List:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox MinWidth="200"
+                                      ItemsSource="{Binding WatchlistPickers}"
+                                      DisplayMemberPath="Label"
+                                      SelectedItem="{Binding SelectedWatchlistPicker}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox MinWidth="160"
+                                     Style="{StaticResource TextBox.FormInput}"
+                                     Text="{Binding NewWatchlistSymbol, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Content="Add symbol"
+                                    Command="{Binding AddWatchSymbolCommand}"
+                                    Style="{StaticResource Button.Toolbar}"
+                                    Margin="8,0,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBox MinWidth="160"
+                                     Style="{StaticResource TextBox.FormInput}"
+                                     Text="{Binding NewListName, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="New watchlist name" />
+                            <Button Content="New list"
+                                    Command="{Binding CreateWatchlistCommand}"
+                                    Style="{StaticResource Button.Toolbar}"
+                                    Margin="8,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom"
+                                Content="Remove selected entry"
+                                Command="{Binding RemoveWatchlistEntryCommand}"
+                                Style="{StaticResource Button.Toolbar}"
+                                HorizontalAlignment="Left"
+                                Margin="0,8,0,0" />
+                        <DataGrid ItemsSource="{Binding FilteredWatchlistRows}"
+                                  SelectedItem="{Binding SelectedWatchlistEntry}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  HeadersVisibility="Column"
+                                  RowHeaderWidth="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="List" Binding="{Binding ListName}" Width="120" />
+                                <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="100" />
+                                <DataGridTextColumn Header="Added" Binding="{Binding AddedAt, StringFormat=g}" Width="180" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>
